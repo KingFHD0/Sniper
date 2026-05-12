@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aether-ui
+  labels: { app: aether-ui }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: aether-ui } }
+  template:
+    metadata: { labels: { app: aether-ui } }
+    spec:
+      containers:
+        - name: aether-ui
+          image: aether-omni:latest
+          command: ["streamlit", "run", "aether/ui/app.py",
+                    "--server.port=8501", "--server.address=0.0.0.0",
+                    "--server.headless=true"]
+          ports: [ { containerPort: 8501 } ]
+          resources:
+            requests: { cpu: "100m", memory: "256Mi" }
+            limits:   { cpu: "1",    memory: "1Gi" }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: aether-ui }
+spec:
+  type: ClusterIP
+  selector: { app: aether-ui }
+  ports:
+    - port: 80
+      targetPort: 8501

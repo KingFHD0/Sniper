@@ -1,0 +1,53 @@
+# AETHER-OMNI declarative configuration.
+# Every knob in the system lives here. Nothing is hardcoded in code.
+
+env: development
+mode: paper   # paper | live | backtest
+
+risk:
+  equity_risk_per_trade_pct: 0.005        # 0.5% equity per trade (dynamic)
+  max_daily_loss_pct: 0.02
+  max_drawdown_pct: 0.15
+  atr_stop_multiplier: 2.5
+  kelly_fraction_cap: 0.25
+  kill_switch_drawdown_pct: 0.25
+
+execution:
+  default_order_type: market
+  slippage_tolerance_bps: 3.0
+  max_retries: 5
+  retry_backoff_seconds: 0.25
+  latency_budget_ms: 50.0
+
+data:
+  buffer_size: 100000
+  candle_intervals: ["1s", "1m", "5m", "1h"]
+  desync_threshold_ms: 500.0
+
+portfolio:
+  max_concurrent_positions: 12
+  correlation_exposure_cap: 0.35
+  sector_exposure_cap: 0.50
+
+ai:
+  enabled: true
+  feature_window: 256
+  regime_model: default
+  signal_scorer: linear
+
+ui:
+  theme: aether-noir
+  refresh_ms: 1000
+  show_debug: false
+
+bus:
+  backend: inprocess          # inprocess | redis | nats
+  queue_size: 10000
+
+recovery:
+  snapshot_interval_seconds: 30.0
+  snapshot_dir: state/snapshots
+
+security:
+  vault_key_env: AETHER_VAULT_KEY
+  audit_log_path: state/audit.log

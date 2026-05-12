@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aether-omni"
+version = "0.1.0"
+description = "AETHER-OMNI — The Infinite Scalability Quant Ecosystem"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "AETHER Systems" }]
+license = { text = "Proprietary" }
+dependencies = [
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "PyYAML>=6.0",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "aiohttp>=3.9",
+  "websockets>=12.0",
+  "orjson>=3.10",
+  "structlog>=24.1",
+  "rich>=13.7",
+  "cryptography>=42.0",
+  "python-dotenv>=1.0",
+  "streamlit>=1.33",
+  "plotly>=5.20",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.1",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.4",
+  "mypy>=1.9",
+]
+redis = ["redis>=5.0"]
+nats = ["nats-py>=2.6"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["aether*", "config*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
