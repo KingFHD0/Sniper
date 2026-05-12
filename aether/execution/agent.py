@@ -31,10 +31,13 @@ class ExecutionAgent(Agent):
 
     async def run(self) -> None:
         async for ev in self.bus.stream(EventType.ORDER):
-            order = Order(**ev.payload)
-            asyncio.create_task(self._execute(order), name=f"order:{order.client_id}")
+            payload = dict(ev.payload)
+            market = payload.pop("market", "unknown")
+            order = Order(**payload)
+            asyncio.create_task(self._execute(order, market),
+                                name=f"order:{order.client_id}")
 
-    async def _execute(self, order: Order) -> None:
+    async def _execute(self, order: Order, market: str = "unknown") -> None:
         driver = self.router.select(order)
         attempt = 0
         backoff = self.cfg.retry_backoff_seconds
@@ -59,6 +62,7 @@ class ExecutionAgent(Agent):
                     FillEvent(
                         source=self.name,
                         payload={
+                            "market": market,
                             "order_id": result.id,
                             "client_id": order.client_id,
                             "symbol": order.symbol,
@@ -79,6 +83,7 @@ class ExecutionAgent(Agent):
             RejectEvent(
                 source=self.name,
                 payload={
+                    "market": market,
                     "client_id": order.client_id,
                     "symbol": order.symbol,
                     "reason": "max_retries_exceeded",

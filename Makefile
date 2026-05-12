@@ -1,10 +1,13 @@
-.PHONY: install run ui backtest test lint fmt docker
+.PHONY: install run multi ui backtest test lint fmt docker
 
 install:
 	pip install -r requirements.txt
 
 run:
 	python -m scripts.run_live
+
+multi:
+	python -m scripts.run_multi_market
 
 ui:
 	streamlit run aether/ui/app.py

@@ -36,6 +36,21 @@ class RiskConfig(BaseModel):
     atr_stop_multiplier: float = 2.5
     kelly_fraction_cap: float = 0.25
     kill_switch_drawdown_pct: float = 0.25
+    global_gross_cap: float = 1.5
+    correlation_group_cap_pct: float = 0.60
+
+
+class MarketEntry(BaseModel):
+    """A single trading venue entry from aether.yaml."""
+
+    name: str
+    kind: str
+    driver: str
+    enabled: bool = True
+    paper: bool = True
+    capital_pct: float = Field(0.0, ge=0.0, le=1.0)
+    symbols: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
 
 
 class ExecutionConfig(BaseModel):
@@ -108,6 +123,10 @@ class Settings(BaseSettings):
     env: str = "development"
     mode: str = "paper"                  # paper | live | backtest
     config_path: str = "config/aether.yaml"
+    initial_equity: float = 100_000.0
+
+    markets: list[MarketEntry] = Field(default_factory=list)
+    correlation_groups: dict[str, list[str]] = Field(default_factory=dict)
 
     risk: RiskConfig = Field(default_factory=RiskConfig)
     execution: ExecutionConfig = Field(default_factory=ExecutionConfig)

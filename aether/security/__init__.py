@@ -1,6 +1,13 @@
 """Security architecture."""
 
-from .audit import AuditLog
-from .vault import SecurityVault
-
 __all__ = ["AuditLog", "SecurityVault"]
+
+
+def __getattr__(name: str):
+    if name == "AuditLog":
+        from .audit import AuditLog
+        return AuditLog
+    if name == "SecurityVault":
+        from .vault import SecurityVault
+        return SecurityVault
+    raise AttributeError(name)

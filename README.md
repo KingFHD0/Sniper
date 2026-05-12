@@ -64,12 +64,30 @@ make ui
 # Launch the live trading orchestrator (paper mode by default)
 make run
 
+# Launch ALL markets at once (crypto + forex + gold + stocks)
+make multi
+
 # Run backtest
 make backtest
 
 # Tests
 make test
 ```
+
+## Multi-Market Trading
+
+AETHER-OMNI trades crypto, forex, gold, indices, and US stocks from one
+process. See `docs/MULTI_MARKET.md` for the full guide.
+
+| Venue     | Asset classes                    | Default mode |
+|-----------|----------------------------------|--------------|
+| Binance   | Crypto spot + futures            | paper        |
+| Bybit     | Crypto linear perpetuals         | paper        |
+| MT5       | Forex, Gold, Indices             | paper        |
+| Alpaca    | US equities, ETFs                | paper        |
+
+Go live per-venue: install the SDK (`pip install -e '.[binance]'`), set
+credentials in `.env`, and flip `paper: false` in `config/aether.yaml`.
 
 ## Docker
 

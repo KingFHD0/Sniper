@@ -45,6 +45,7 @@ class AlphaEngine(Agent):
                     SignalEvent(
                         source=strat.name,
                         payload={
+                            "market": candle.get("market", "unknown"),
                             "symbol": signal.symbol,
                             "side": signal.side,
                             "confidence": signal.confidence * aggressiveness,

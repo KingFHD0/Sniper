@@ -36,6 +36,15 @@ dev = [
 ]
 redis = ["redis>=5.0"]
 nats = ["nats-py>=2.6"]
+binance = ["python-binance>=1.0.19"]
+bybit = ["pybit>=5.7"]
+mt5 = ["MetaTrader5>=5.0.45"]
+alpaca = ["alpaca-py>=0.20"]
+all-brokers = [
+  "python-binance>=1.0.19",
+  "pybit>=5.7",
+  "alpaca-py>=0.20",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]

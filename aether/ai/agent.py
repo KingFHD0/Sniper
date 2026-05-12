@@ -61,5 +61,6 @@ class AIAgent(Agent):
         payload["ai_score"] = model_score
         payload["price"] = float(candle.get("close", 0.0))
         payload["atr"] = float(candle.get("close", 0.0)) * 0.002
+        payload.setdefault("market", ev.payload.get("market", "unknown"))
 
         await self.bus.publish(Event(type=EventType.SCORED_SIGNAL, source=self.name, payload=payload))

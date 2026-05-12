@@ -19,6 +19,7 @@ from aether.monitoring.telemetry import TelemetryStore
 from aether.ui.components.aether_flow import render_aether_flow
 from aether.ui.components.core_kpi import render_core_kpi
 from aether.ui.components.live_intel import render_live_intel
+from aether.ui.components.markets_grid import render_markets_grid
 from aether.ui.components.neural_pulse import render_neural_pulse
 from aether.ui.components.system_health import render_system_health
 from aether.ui.theme import global_css
@@ -102,7 +103,21 @@ def main() -> None:
     with right2:
         render_live_intel(telemetry)
 
-    # Row 3 — Health
+    # Row 3 — Multi-Market Grid
+    market_view = [
+        {
+            "name": m.name,
+            "kind": m.kind,
+            "paper": m.paper,
+            "active": m.enabled,
+            "exposure": telemetry.gross_exposure * (m.capital_pct or 0.0),
+            "utilization": min(0.9, (m.capital_pct or 0.0) * 1.5),
+        }
+        for m in settings.markets if m.enabled
+    ]
+    render_markets_grid(telemetry, market_view)
+
+    # Row 4 — Health
     render_system_health(telemetry)
 
     # Smooth refresh — configurable from aether.yaml

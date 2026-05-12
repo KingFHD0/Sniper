@@ -1,6 +1,6 @@
 """Wealth-preservation risk engine."""
 
-__all__ = ["DrawdownGuard", "KellySizer", "KillSwitch", "RiskAgent"]
+__all__ = ["CrossMarketRisk", "DrawdownGuard", "KellySizer", "KillSwitch", "RiskAgent"]
 
 
 def __getattr__(name: str):
@@ -13,6 +13,9 @@ def __getattr__(name: str):
     if name == "KillSwitch":
         from .kill_switch import KillSwitch
         return KillSwitch
+    if name == "CrossMarketRisk":
+        from .cross_market import CrossMarketRisk
+        return CrossMarketRisk
     if name == "RiskAgent":
         from .agent import RiskAgent
         return RiskAgent
