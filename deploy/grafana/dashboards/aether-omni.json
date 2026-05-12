@@ -1,0 +1,101 @@
+{
+  "title": "AETHER · OMNI",
+  "uid": "aether-omni",
+  "schemaVersion": 38,
+  "version": 1,
+  "timezone": "browser",
+  "style": "dark",
+  "editable": true,
+  "refresh": "5s",
+  "time": { "from": "now-6h", "to": "now" },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Equity",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "trading_equity_usd" }],
+      "fieldConfig": {
+        "defaults": { "unit": "currencyUSD", "color": { "mode": "fixed", "fixedColor": "#00E5FF" } }
+      },
+      "options": { "graphMode": "area", "colorMode": "value" }
+    },
+    {
+      "type": "stat",
+      "title": "Drawdown",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "trading_drawdown_pct" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#00FFA3", "value": null },
+              { "color": "#FFC400", "value": 0.05 },
+              { "color": "#FF3B5C", "value": 0.10 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Gross Exposure",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "trading_gross_exposure_usd" }],
+      "fieldConfig": { "defaults": { "unit": "currencyUSD" } }
+    },
+    {
+      "type": "stat",
+      "title": "Latency p95",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [{ "expr": "trading_latency_ms{quantile=\"0.95\"}" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "#00FFA3", "value": null },
+              { "color": "#FFC400", "value": 50 },
+              { "color": "#FF3B5C", "value": 150 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "AETHER · FLOW — Equity Curve",
+      "gridPos": { "x": 0, "y": 4, "w": 18, "h": 9 },
+      "targets": [{ "expr": "trading_equity_usd", "legendFormat": "equity" }],
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10 },
+          "color": { "mode": "fixed", "fixedColor": "#00E5FF" }
+        }
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Fills / min",
+      "gridPos": { "x": 18, "y": 4, "w": 6, "h": 9 },
+      "targets": [{ "expr": "sum by (market) (rate(trading_fills_total[1m]))",
+                    "legendFormat": "{{market}}" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Signals by Strategy",
+      "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (strategy) (rate(trading_signals_total[5m]))",
+                    "legendFormat": "{{strategy}}" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Risk Vetoes by Reason",
+      "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (reason) (rate(trading_risk_vetoes_total[5m]))",
+                    "legendFormat": "{{reason}}" }]
+    }
+  ]
+}

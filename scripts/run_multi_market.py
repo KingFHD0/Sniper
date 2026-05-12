@@ -29,6 +29,9 @@ from aether.logs.logger import configure_logging, get_logger
 from aether.markets.multi_market import MultiMarketEngine
 from aether.markets.registry import MarketRegistry
 from aether.monitoring.agent import MonitoringAgent
+from aether.monitoring.alerts import build_default_router
+from aether.monitoring.observability import ObservabilityAgent
+from aether.monitoring.prometheus import MetricRegistry, PrometheusExporter
 from aether.monitoring.telemetry import TelemetryStore
 from aether.portfolio.agent import PortfolioAgent
 from aether.recovery.agent import RecoveryAgent
@@ -124,7 +127,15 @@ async def main() -> None:
     telemetry = TelemetryStore()
     monitoring = MonitoringAgent(bus, telemetry)
 
-    agents = [*data_workers, alpha, ai, risk, portfolio, execution, monitoring]
+    # -------- Observability: Prometheus + Alerts (Telegram if configured) --------
+    metrics = MetricRegistry()
+    exporter = PrometheusExporter(store=telemetry, registry=metrics)
+    await exporter.start(port=9090)
+    alert_router = build_default_router()
+    observability = ObservabilityAgent(bus, registry=metrics, router=alert_router)
+
+    agents = [*data_workers, alpha, ai, risk, portfolio, execution,
+              monitoring, observability]
     recovery = RecoveryAgent(bus, settings.recovery, agents=agents)
 
     orchestrator = Orchestrator(bus=bus)
@@ -133,7 +144,8 @@ async def main() -> None:
 
     log.info("boot.ready", markets=len(resolved),
              paper=all(m.market.paper for m in resolved),
-             equity=equity_state["value"])
+             equity=equity_state["value"],
+             prometheus="http://0.0.0.0:9090/metrics")
     await orchestrator.run_forever()
 
 

@@ -5,7 +5,7 @@ services:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
-    command: ["python", "-m", "scripts.run_live"]
+    command: ["python", "-m", "scripts.run_multi_market"]
     environment:
       - AETHER_ENV=production
       - AETHER_MODE=paper
@@ -13,6 +13,7 @@ services:
     env_file: ../.env
     volumes:
       - ../state:/app/state
+    ports: ["9090:9090"]           # Prometheus scrape endpoint
     depends_on: [redis, postgres]
     restart: unless-stopped
 
@@ -25,6 +26,28 @@ services:
     env_file: ../.env
     ports: ["8501:8501"]
     depends_on: [aether-core]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    ports: ["9091:9090"]            # avoid collision with aether-core
+    depends_on: [aether-core]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=aether
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
     restart: unless-stopped
 
   redis:
@@ -51,3 +74,5 @@ services:
 
 volumes:
   pgdata:
+  prom_data:
+  grafana_data:
