@@ -1,6 +1,10 @@
 """Market data infrastructure."""
 
-__all__ = ["CandleAggregator", "FeedManager", "MarketDataAgent", "Tick", "TickBuffer"]
+__all__ = [
+    "AlpacaBarIngestor", "Bar", "BinanceKlineIngestor",
+    "CandleAggregator", "FeedManager", "HistoryStore",
+    "MarketDataAgent", "Tick", "TickBuffer",
+]
 
 
 def __getattr__(name: str):
@@ -16,4 +20,11 @@ def __getattr__(name: str):
     if name == "MarketDataAgent":
         from .agent import MarketDataAgent
         return MarketDataAgent
+    if name in ("Bar", "HistoryStore"):
+        from .history_store import Bar, HistoryStore
+        return {"Bar": Bar, "HistoryStore": HistoryStore}[name]
+    if name in ("AlpacaBarIngestor", "BinanceKlineIngestor"):
+        from .ingest import AlpacaBarIngestor, BinanceKlineIngestor
+        return {"AlpacaBarIngestor": AlpacaBarIngestor,
+                "BinanceKlineIngestor": BinanceKlineIngestor}[name]
     raise AttributeError(name)

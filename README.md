@@ -67,6 +67,12 @@ make run
 # Launch ALL markets at once (crypto + forex + gold + stocks)
 make multi
 
+# Ingest historical bars from Binance (no credentials required)
+make ingest
+
+# Train the attention scorer (hyperbrain) on stored history
+make train-attention
+
 # Run backtest
 make backtest
 
@@ -88,6 +94,14 @@ process. See `docs/MULTI_MARKET.md` for the full guide.
 
 Go live per-venue: install the SDK (`pip install -e '.[binance]'`), set
 credentials in `.env`, and flip `paper: false` in `config/aether.yaml`.
+
+## Observatory · Memory · Hyperbrain
+
+- `docs/OBSERVABILITY.md` — Prometheus + Grafana + Telegram alerts
+- `docs/MEMORY.md`        — TradeLedger with FIFO attribution
+- `docs/HYPERBRAIN.md`    — numpy AttentionScorer + PyTorch adapter
+- `docs/BRAIN.md`         — feature pipeline + strategy ensemble
+- `docs/MULTI_MARKET.md`  — per-venue credentials & setup
 
 ## Docker
 

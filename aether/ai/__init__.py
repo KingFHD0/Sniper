@@ -1,8 +1,9 @@
 """AI layer — model-agnostic, future-proof."""
 
 __all__ = [
-    "AIAgent", "FeaturePipeline", "LinearSignalScorer", "LightweightGBM",
-    "SignalScorer", "SklearnGBMScorer", "load_scorer",
+    "AIAgent", "AttentionScorer", "FeaturePipeline", "LinearSignalScorer",
+    "LightweightGBM", "SequenceBuffer", "SignalScorer",
+    "SklearnGBMScorer", "TorchTransformerScorer", "load_scorer", "save_scorer",
 ]
 
 
@@ -19,4 +20,10 @@ def __getattr__(name: str):
     if name in ("LightweightGBM", "SklearnGBMScorer", "load_scorer"):
         from . import gbm_scorer as _g
         return getattr(_g, name)
+    if name in ("AttentionScorer", "TorchTransformerScorer", "save_scorer"):
+        from . import attention_scorer as _a
+        return getattr(_a, name)
+    if name == "SequenceBuffer":
+        from .sequence import SequenceBuffer
+        return SequenceBuffer
     raise AttributeError(name)

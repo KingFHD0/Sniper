@@ -3,7 +3,7 @@
 # Keep this __init__ minimal to avoid circular imports with
 # aether.data and aether.execution at package-init time.
 
-__all__ = ["ExecutionDriver", "MarketDataDriver", "SimulatedDriver"]
+__all__ = ["ExecutionDriver", "HistoricalDriver", "MarketDataDriver", "SimulatedDriver"]
 
 
 def __getattr__(name: str):  # lazy imports (PEP 562)
@@ -14,4 +14,7 @@ def __getattr__(name: str):  # lazy imports (PEP 562)
     if name == "SimulatedDriver":
         from .simulated import SimulatedDriver
         return SimulatedDriver
+    if name == "HistoricalDriver":
+        from .historical import HistoricalDriver
+        return HistoricalDriver
     raise AttributeError(name)
