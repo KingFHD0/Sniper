@@ -1,0 +1,101 @@
+# AETHER-OMNI declarative configuration.
+# Every knob in the system lives here. Nothing is hardcoded in code.
+
+env: development
+mode: paper   # paper | live | backtest
+initial_equity: 100000.0
+
+# ------------------------------------------------------------------- #
+# MARKETS — trade all asset classes from one process.
+# Toggle `enabled` and `paper` per venue. Capital must sum to ≤ 1.0.
+# ------------------------------------------------------------------- #
+markets:
+  - name: binance_spot
+    kind: crypto_spot
+    driver: binance
+    enabled: true
+    paper: true                   # flip to false + set keys in .env for live
+    capital_pct: 0.35
+    symbols: ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"]
+    tags: ["crypto", "major"]
+
+  - name: bybit_linear
+    kind: crypto_futures
+    driver: bybit
+    enabled: true
+    paper: true
+    capital_pct: 0.15
+    symbols: ["BTCUSDT", "ETHUSDT"]
+    tags: ["crypto", "major"]
+
+  - name: mt5_fx_metals
+    kind: forex
+    driver: mt5
+    enabled: true
+    paper: true                   # live requires Windows + MT5 terminal
+    capital_pct: 0.30
+    symbols: ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD", "US30"]
+    tags: ["fx", "metals", "indices"]
+
+  - name: alpaca_stocks
+    kind: stocks
+    driver: alpaca
+    enabled: true
+    paper: true                   # alpaca offers hosted paper trading
+    capital_pct: 0.20
+    symbols: ["SPY", "QQQ", "AAPL", "TSLA", "NVDA"]
+    tags: ["stocks", "us"]
+
+# Correlated groups — CrossMarketRisk enforces a combined cap.
+correlation_groups:
+  crypto_major: ["binance_spot", "bybit_linear"]
+
+risk:
+  equity_risk_per_trade_pct: 0.005        # 0.5% equity per trade (dynamic)
+  max_daily_loss_pct: 0.02
+  max_drawdown_pct: 0.15
+  atr_stop_multiplier: 2.5
+  kelly_fraction_cap: 0.25
+  kill_switch_drawdown_pct: 0.25
+  global_gross_cap: 1.5                   # total notional ≤ 150% equity
+  correlation_group_cap_pct: 0.60         # any group ≤ 60% equity
+
+execution:
+  default_order_type: market
+  slippage_tolerance_bps: 3.0
+  max_retries: 5
+  retry_backoff_seconds: 0.25
+  latency_budget_ms: 50.0
+
+data:
+  buffer_size: 100000
+  candle_intervals: ["1m", "5m", "1h"]
+  desync_threshold_ms: 500.0
+
+portfolio:
+  max_concurrent_positions: 24
+  correlation_exposure_cap: 0.35
+  sector_exposure_cap: 0.50
+
+ai:
+  enabled: true
+  feature_window: 256
+  regime_model: default
+  signal_scorer: linear
+
+ui:
+  theme: aether-noir
+  refresh_ms: 1000
+  show_debug: false
+
+bus:
+  backend: inprocess          # inprocess | redis | nats
+  queue_size: 20000
+
+recovery:
+  snapshot_interval_seconds: 30.0
+  snapshot_dir: state/snapshots
+
+security:
+  vault_key_env: AETHER_VAULT_KEY
+  audit_log_path: state/audit.log

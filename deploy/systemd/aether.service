@@ -1,0 +1,15 @@
+[Unit]
+Description=AETHER-OMNI Quant Orchestrator
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/aether
+ExecStart=/usr/bin/docker compose -f deploy/docker-compose.yml up
+ExecStop=/usr/bin/docker compose -f deploy/docker-compose.yml down
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

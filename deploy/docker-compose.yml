@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  aether-core:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["python", "-m", "scripts.run_live"]
+    environment:
+      - AETHER_ENV=production
+      - AETHER_MODE=paper
+      - AETHER_CONFIG=config/aether.yaml
+    env_file: ../.env
+    volumes:
+      - ../state:/app/state
+    depends_on: [redis, postgres]
+    restart: unless-stopped
+
+  aether-ui:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    command: ["streamlit", "run", "aether/ui/app.py", "--server.port=8501",
+              "--server.address=0.0.0.0", "--server.headless=true"]
+    env_file: ../.env
+    ports: ["8501:8501"]
+    depends_on: [aether-core]
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=aether
+      - POSTGRES_PASSWORD=aether
+      - POSTGRES_DB=aether
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["80:80"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [aether-ui]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
