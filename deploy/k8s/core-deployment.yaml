@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aether-core
+  labels: { app: aether-core }
+spec:
+  replicas: 1
+  strategy: { type: RollingUpdate }
+  selector: { matchLabels: { app: aether-core } }
+  template:
+    metadata: { labels: { app: aether-core } }
+    spec:
+      containers:
+        - name: aether-core
+          image: aether-omni:latest
+          command: ["python", "-m", "scripts.run_live"]
+          env:
+            - { name: AETHER_ENV, value: production }
+            - { name: AETHER_MODE, value: paper }
+          volumeMounts:
+            - { name: state, mountPath: /app/state }
+          resources:
+            requests: { cpu: "500m", memory: "512Mi" }
+            limits:   { cpu: "2",    memory: "2Gi" }
+      volumes:
+        - name: state
+          persistentVolumeClaim: { claimName: aether-state }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: aether-state }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 10Gi } }
