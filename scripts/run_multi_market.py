@@ -36,7 +36,10 @@ from aether.risk.agent import RiskAgent
 from aether.risk.cross_market import CrossMarketRisk
 from aether.security.vault import SecurityVault
 from aether.strategies.alpha_engine import AlphaEngine
+from aether.strategies.ensemble import EnsembleStrategy
+from aether.strategies.order_flow import OrderFlowStrategy
 from aether.strategies.samples import MomentumStrategy
+from aether.strategies.volume_profile import VolumeProfileStrategy
 from config.settings import get_settings
 
 
@@ -100,7 +103,16 @@ async def main() -> None:
     )
 
     # -------- Strategy / AI / Risk / Portfolio / Execution / Monitoring --------
-    alpha = AlphaEngine(bus, strategies=[MomentumStrategy()])
+    # The brain: a weighted ensemble of 3 complementary alphas.
+    ensemble = EnsembleStrategy(
+        strategies=[
+            MomentumStrategy(),
+            OrderFlowStrategy(),
+            VolumeProfileStrategy(),
+        ],
+        min_votes_agree=1,
+    )
+    alpha = AlphaEngine(bus, strategies=[ensemble])
     ai = AIAgent(bus)
     risk = RiskAgent(bus, settings.risk, equity_provider=equity_provider,
                      cross_market=cross)

@@ -1,4 +1,4 @@
-.PHONY: install run multi ui backtest test lint fmt docker
+.PHONY: install run multi ui backtest train test lint fmt docker
 
 install:
 	pip install -r requirements.txt
@@ -14,6 +14,9 @@ ui:
 
 backtest:
 	python -m scripts.run_backtest
+
+train:
+	python -m scripts.train_scorer
 
 test:
 	pytest -q

@@ -1,6 +1,10 @@
 """Alpha engine — adaptive, regime-aware strategy layer."""
 
-__all__ = ["AlphaEngine", "MarketRegime", "RegimeClassifier", "Strategy", "StrategySignal"]
+__all__ = [
+    "AlphaEngine", "EnsembleStrategy",
+    "MarketRegime", "MomentumStrategy", "OrderFlowStrategy",
+    "RegimeClassifier", "Strategy", "StrategySignal", "VolumeProfileStrategy",
+]
 
 
 def __getattr__(name: str):
@@ -13,4 +17,16 @@ def __getattr__(name: str):
     if name == "AlphaEngine":
         from .alpha_engine import AlphaEngine
         return AlphaEngine
+    if name == "MomentumStrategy":
+        from .samples import MomentumStrategy
+        return MomentumStrategy
+    if name == "OrderFlowStrategy":
+        from .order_flow import OrderFlowStrategy
+        return OrderFlowStrategy
+    if name == "VolumeProfileStrategy":
+        from .volume_profile import VolumeProfileStrategy
+        return VolumeProfileStrategy
+    if name == "EnsembleStrategy":
+        from .ensemble import EnsembleStrategy
+        return EnsembleStrategy
     raise AttributeError(name)
